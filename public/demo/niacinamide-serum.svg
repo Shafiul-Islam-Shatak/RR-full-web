@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4effb"/><stop offset="1" stop-color="#e2d6f3"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="800" height="800" fill="url(#bg)"/><circle cx="640" cy="150" r="190" fill="#fff" opacity=".25"/><ellipse cx="400" cy="690" rx="230" ry="28" fill="#2a1f1d" opacity=".08"/><rect x="372" y="120" width="56" height="70" rx="14" fill="#2a1f1d"/><rect x="384" y="186" width="32" height="40" fill="#e8d9cf"/>
+<rect x="300" y="222" width="200" height="460" rx="48" fill="#d9c8f0"/><rect x="318" y="240" width="40" height="420" rx="20" fill="url(#gl)"/><rect x="315" y="400" width="170" height="120" rx="14" fill="#fff" opacity=".92"/>
+<text x="400" y="455" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#2a1f1d" font-weight="600">Niacin</text>
+<text x="400" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" letter-spacing="3" fill="#5e4d48">10% SERUM</text></svg>

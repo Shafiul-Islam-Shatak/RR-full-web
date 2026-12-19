@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900">
+<defs><radialGradient id="h" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fbe9e4"/><stop offset="1" stop-color="#eed6cf"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="900" height="900" rx="48" fill="url(#h)"/>
+<circle cx="450" cy="420" r="300" fill="#fff" opacity=".45"/>
+<path d="M120 700c80-60 180-70 260-30s170 40 250-10 140-40 160-20v260H120Z" fill="#d8a7a0" opacity=".35"/>
+<ellipse cx="450" cy="760" rx="330" ry="34" fill="#6e2a41" opacity=".12"/>
+<g><rect x="410" y="170" width="80" height="90" rx="18" fill="#2a1f1d"/><rect x="430" y="255" width="40" height="40" fill="#e8d9cf"/>
+<rect x="345" y="290" width="210" height="470" rx="54" fill="#8e3b55"/><rect x="365" y="310" width="44" height="430" rx="22" fill="url(#gl)"/>
+<text x="450" y="520" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#fbf7f4" font-weight="600">Ruper</text>
+<text x="450" y="556" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#fbf7f4" font-weight="600">Rahossho</text>
+<text x="450" y="600" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" letter-spacing="4" fill="#f5ead3">GLOW SERUM</text></g>
+<g><rect x="135" y="560" width="200" height="50" rx="14" fill="#2a1f1d"/><rect x="125" y="605" width="220" height="160" rx="40" fill="#f3d1c6"/><rect x="145" y="618" width="34" height="130" rx="17" fill="url(#gl)"/></g>
+<g><path d="M610 380h120l-14 300h-92Z" fill="#f6c453"/><rect x="636" y="680" width="68" height="80" rx="12" fill="#2a1f1d"/><rect x="620" y="395" width="22" height="270" rx="11" fill="url(#gl)"/></g>
+<g fill="#9a6a12" opacity=".7"><circle cx="230" cy="260" r="6"/><circle cx="690" cy="250" r="4"/><circle cx="760" cy="330" r="7"/><circle cx="180" cy="430" r="4"/></g>
+<path d="M235 205l8 22 22 8-22 8-8 22-8-22-22-8 22-8Z" fill="#fff"/><path d="M700 170l6 16 16 6-16 6-6 16-6-16-16-6 16-6Z" fill="#fff"/>
+</svg>
