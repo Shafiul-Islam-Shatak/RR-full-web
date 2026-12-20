@@ -21,6 +21,7 @@ import { Category } from "@/models/Category";
 import { Order } from "@/models/Order";
 import { Coupon } from "@/models/Coupon";
 import { Setting } from "@/models/Setting";
+import { youtubeId, youtubeWatchUrl } from "@/lib/youtube";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> } | undefined;
 
@@ -103,6 +104,7 @@ const productSchema = z.object({
   description: z.string().max(8000).optional(),
   howToUse: z.string().max(4000).optional(),
   ingredients: z.string().max(4000).optional(),
+  videoUrl: z.string().max(300).optional(),
 });
 
 const optStr = z.string().trim().max(40).optional().transform((v) => v || undefined);
@@ -203,12 +205,19 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
     description: str(fd, "description") || undefined,
     howToUse: str(fd, "howToUse") || undefined,
     ingredients: str(fd, "ingredients") || undefined,
+    videoUrl: str(fd, "videoUrl") || undefined,
   });
   if (!parsed.success) return zodErrors(parsed.error);
   const data = parsed.data;
   if (!data.slug) return { ok: false, errors: { slug: "Use English letters in the name or set a slug." } };
   if (data.category && !isValidObjectId(data.category)) return { ok: false, errors: { category: "Pick a category" } };
   if (data.comparePrice && data.comparePrice <= data.price) data.comparePrice = undefined;
+  let videoUrl: string | null = null;
+  if (data.videoUrl) {
+    const vid = youtubeId(data.videoUrl);
+    if (!vid) return { ok: false, errors: { videoUrl: "Paste a YouTube video link, e.g. https://youtu.be/…" } };
+    videoUrl = youtubeWatchUrl(vid);
+  }
 
   const doc = {
     ...data,
@@ -217,6 +226,7 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
     variants: withVariants?.variants ?? [],
     category: data.category || null,
     comparePrice: data.comparePrice ?? null,
+    videoUrl,
     images,
     skinTypes: fd.getAll("skinTypes").map(String),
     tags: lines(str(fd, "tags")),
@@ -314,12 +324,18 @@ export async function saveCategoryAction(_prev: ActionState, fd: FormData): Prom
     name,
     slug,
     nameBn: str(fd, "nameBn") || undefined,
-    image: str(fd, "image") || undefined,
-    sortOrder: Number(str(fd, "sortOrder")) || 0,
+    image: /^(\/|https:\/\/)/.test(str(fd, "image")) ? str(fd, "image") : undefined,
     active: fd.get("active") === "on",
   };
-  if (id && isValidObjectId(id)) await Category.updateOne({ _id: id }, { $set: doc });
-  else await Category.create(doc);
+  // Order is set by drag-and-drop on the categories page; a new category goes to the end.
+  if (id && isValidObjectId(id)) {
+    // A removed photo must be unset; Mongoose drops undefined values from $set.
+    const { image, ...rest } = doc;
+    await Category.updateOne({ _id: id }, image ? { $set: doc } : { $set: rest, $unset: { image: 1 } });
+  } else {
+    const last = await Category.findOne().sort({ sortOrder: -1 }).select("sortOrder").lean();
+    await Category.create({ ...doc, sortOrder: (last?.sortOrder ?? 0) + 1 });
+  }
   refresh();
   return { ok: true, message: id ? "Category updated." : "Category added." };
 }
@@ -333,6 +349,18 @@ export async function deleteCategoryAction(fd: FormData) {
     await Category.deleteOne({ _id: id });
   }
   refresh();
+}
+
+/** Saves the category order from drag-and-drop: ids in display order, first = 1. */
+export async function reorderCategoriesAction(ids: string[]): Promise<{ ok: boolean }> {
+  await requireAdmin();
+  if (!Array.isArray(ids) || ids.length > 500 || !ids.every((id) => typeof id === "string" && isValidObjectId(id))) return { ok: false };
+  await dbConnect();
+  if (ids.length) {
+    await Category.bulkWrite(ids.map((id, i) => ({ updateOne: { filter: { _id: id }, update: { $set: { sortOrder: i + 1 } } } })));
+  }
+  refresh();
+  return { ok: true };
 }
 
 // ── Orders ──────────────────────────────────────────────────────────
@@ -435,6 +463,10 @@ const settingsSchema = z.object({
   freeDeliveryMin: z.coerce.number().int().min(0),
   bkashNumber: z.string().max(20),
   nagadNumber: z.string().max(20),
+  bkashQr: z.union([z.literal(""), z.string().max(500).regex(/^(\/|https:\/\/)/, "Upload the QR image again")]),
+  nagadQr: z.union([z.literal(""), z.string().max(500).regex(/^(\/|https:\/\/)/, "Upload the QR image again")]),
+  logo: z.union([z.literal(""), z.string().max(500).regex(/^(\/|https:\/\/)/, "Upload the logo again")]),
+  heroImage: z.union([z.literal(""), z.string().max(500).regex(/^(\/|https:\/\/)/, "Upload the hero image again")]),
 });
 
 export async function saveSettingsAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -446,6 +478,7 @@ export async function saveSettingsAction(_prev: ActionState, fd: FormData): Prom
     codEnabled: fd.get("codEnabled") === "on",
     bkashEnabled: fd.get("bkashEnabled") === "on",
     nagadEnabled: fd.get("nagadEnabled") === "on",
+    showStoreNameWithLogo: fd.get("showStoreNameWithLogo") === "on",
   };
   if (!toggles.codEnabled && !(toggles.bkashEnabled && parsed.data.bkashNumber) && !(toggles.nagadEnabled && parsed.data.nagadNumber)) {
     return { ok: false, message: "Keep at least one payment method turned on (with a number for bKash/Nagad)." };

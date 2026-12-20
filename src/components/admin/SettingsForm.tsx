@@ -3,6 +3,20 @@
 import { changePasswordAction, saveSettingsAction } from "@/app/admin/actions";
 import type { SettingsDTO } from "@/lib/types";
 import { Err, FormMessage, SubmitButton, useActionForm } from "./ui";
+import { ImageUploader } from "./ImageUploader";
+
+/** One uploaded image (logo, hero, payment QR); submits its link under `name`, or nothing when removed. */
+function ImageField({ name, label, initial, hint, state }: { name: "bkashQr" | "nagadQr" | "logo" | "heroImage"; label: string; initial?: string; hint: string; state: Parameters<typeof Err>[0]["state"] }) {
+  return (
+    <div>
+      <span className="label">{label}</span>
+      <div className="max-w-sm">
+        <ImageUploader name={name} max={1} initial={initial ? [initial] : []} hint={hint} />
+      </div>
+      <Err state={state} name={name} />
+    </div>
+  );
+}
 
 function Field({ name, label, s, state, type = "text", hint, placeholder }: { name: keyof SettingsDTO; label: string; s: SettingsDTO; state: Parameters<typeof Err>[0]["state"]; type?: string; hint?: string; placeholder?: string }) {
   return (
@@ -14,6 +28,8 @@ function Field({ name, label, s, state, type = "text", hint, placeholder }: { na
     </div>
   );
 }
+
+const QR_HINT = "Screenshot of your QR from the app (Profile → QR code). Optional.";
 
 export function SettingsForm({ settings: s }: { settings: SettingsDTO }) {
   const { state, onSubmit, pending } = useActionForm(saveSettingsAction);
@@ -28,6 +44,33 @@ export function SettingsForm({ settings: s }: { settings: SettingsDTO }) {
           <div className="sm:col-span-2">
             <Field name="announcement" label="Announcement bar" s={s} state={state} hint="Shown at the very top of every page. Leave empty to hide." />
           </div>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-line bg-white p-5">
+        <h2 className="font-semibold">Logo & home page</h2>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="space-y-3">
+            <ImageField
+              name="logo"
+              label="Shop logo"
+              initial={s.logo}
+              state={state}
+              hint="PNG with a transparent background works best. Shown in the shop header and footer. Leave empty for the built-in logo."
+            />
+            <label className="flex min-h-10 items-center gap-2.5 text-sm">
+              <input type="checkbox" name="showStoreNameWithLogo" defaultChecked={s.showStoreNameWithLogo ?? true} className="h-4 w-4 accent-rose" />
+              Show the shop name next to the logo
+            </label>
+            <p className="text-xs text-ink-soft">Turn this off if your logo already has the name in it.</p>
+          </div>
+          <ImageField
+            name="heroImage"
+            label="Home page hero image"
+            initial={s.heroImage}
+            state={state}
+            hint="The big picture at the top of the home page. Square (1:1), at least 1000×1000 px, under 4 MB. Leave empty for the built-in picture."
+          />
         </div>
       </section>
 
@@ -63,15 +106,17 @@ export function SettingsForm({ settings: s }: { settings: SettingsDTO }) {
               <input type="checkbox" name="bkashEnabled" defaultChecked={s.bkashEnabled} className="h-4 w-4 accent-rose" /> bKash (Send Money)
             </label>
             <Field name="bkashNumber" label="bKash personal number" s={s} state={state} placeholder="01XXXXXXXXX" />
+            <ImageField name="bkashQr" label="bKash QR code" initial={s.bkashQr} state={state} hint={QR_HINT} />
           </div>
           <div className="space-y-2 rounded-xl bg-cream p-4">
             <label className="flex min-h-10 items-center gap-2.5 text-sm font-medium">
               <input type="checkbox" name="nagadEnabled" defaultChecked={s.nagadEnabled} className="h-4 w-4 accent-rose" /> Nagad (Send Money)
             </label>
             <Field name="nagadNumber" label="Nagad personal number" s={s} state={state} placeholder="01XXXXXXXXX" />
+            <ImageField name="nagadQr" label="Nagad QR code" initial={s.nagadQr} state={state} hint={QR_HINT} />
           </div>
         </div>
-        <p className="text-xs text-ink-soft">bKash/Nagad only appear at checkout when turned on and a number is set.</p>
+        <p className="text-xs text-ink-soft">bKash/Nagad only appear at checkout when turned on and a number is set. The QR code is optional and is shown at checkout next to the number.</p>
       </section>
 
       <SubmitButton pending={pending}>Save settings</SubmitButton>

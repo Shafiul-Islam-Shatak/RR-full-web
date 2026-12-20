@@ -66,6 +66,12 @@ export function ProductForm({ product, categories }: { product?: Initial; catego
               <textarea {...f("ingredients")} defaultValue={p.ingredients} rows={4} className="field" />
             </div>
           </div>
+          <div>
+            <label htmlFor="p-videoUrl" className="label">YouTube video link</label>
+            <input {...f("videoUrl")} type="url" inputMode="url" defaultValue={p.videoUrl} className="field" placeholder="https://www.youtube.com/watch?v=… or https://youtu.be/…" />
+            <p className="mt-1 text-xs text-ink-soft">Optional. Shown on the product page under the details. Shorts links work too.</p>
+            <Err state={state} name="videoUrl" />
+          </div>
         </section>
 
         <section className="space-y-4 rounded-2xl border border-line bg-white p-5">

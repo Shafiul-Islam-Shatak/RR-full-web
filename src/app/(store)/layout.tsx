@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Header } from "@/components/store/Header";
 import { AnnouncementBar, Footer, FooterFallback } from "@/components/store/Footer";
 import { CartDrawer } from "@/components/store/CartDrawer";
+import { SiteLogo, SiteLogoPlaceholder } from "@/components/store/SiteLogo";
 
 export default function StoreLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,7 +13,13 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<div className="h-8 bg-rose-dark sm:h-9" />}>
         <AnnouncementBar />
       </Suspense>
-      <Header />
+      <Header
+        logo={
+          <Suspense fallback={<SiteLogoPlaceholder />}>
+            <SiteLogo />
+          </Suspense>
+        }
+      />
       <main id="main" className="flex-1">
         {children}
       </main>

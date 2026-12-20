@@ -1,4 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { freshModelInDev } from "./define";
 
 /** Single document holding store-wide settings, editable from Admin → Settings. */
 const SettingSchema = new Schema(
@@ -22,9 +23,17 @@ const SettingSchema = new Schema(
     bkashNumber: { type: String, default: "" },
     nagadEnabled: { type: Boolean, default: true },
     nagadNumber: { type: String, default: "" },
+    /** Uploaded shop logo (replaces the built-in round mark) and home page hero image. Empty = built-in art. */
+    logo: { type: String, default: "" },
+    showStoreNameWithLogo: { type: Boolean, default: true },
+    heroImage: { type: String, default: "" },
+    /** Payment QR code images shown at checkout (uploaded image links). */
+    bkashQr: { type: String, default: "" },
+    nagadQr: { type: String, default: "" },
   },
   { timestamps: true }
 );
 
 export type SettingDoc = InferSchemaType<typeof SettingSchema>;
+freshModelInDev("Setting");
 export const Setting: Model<SettingDoc> = models.Setting || model<SettingDoc>("Setting", SettingSchema);

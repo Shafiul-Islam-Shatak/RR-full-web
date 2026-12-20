@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { cartCount, useCart, useHydrated } from "@/lib/cart-store";
-import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -34,7 +33,7 @@ function DesktopNav() {
   );
 }
 
-export function Header() {
+export function Header({ logo }: { logo: React.ReactNode }) {
   const items = useCart((s) => s.items);
   const openDrawer = useCart((s) => s.openDrawer);
   const hydrated = useHydrated();
@@ -64,7 +63,7 @@ export function Header() {
           <Menu className="h-5 w-5" />
         </button>
 
-        <Logo />
+        {logo}
 
         <Suspense fallback={<div className="ml-10 hidden lg:block" />}>
           <DesktopNav />
@@ -118,7 +117,7 @@ export function Header() {
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/40" onClick={() => setMenuOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-sm flex-col bg-cream p-5 shadow-xl">
             <div className="flex items-center justify-between">
-              <Logo />
+              {logo}
               <button type="button" onClick={() => setMenuOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-blush" aria-label="Close menu">
                 <X className="h-5 w-5" />
               </button>

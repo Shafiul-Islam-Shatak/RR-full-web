@@ -77,7 +77,8 @@ public/demo/       SVG demo product/category art used by seed data
 
 - **Product**: name, nameBn, slug (unique), category ref, brand, size, sku, price, comparePrice ("regular price",
   shown struck-through only if > price), stock, sold, images[] (first = main), descriptions, skinTypes[], tags[],
-  featured, active (visible in store).
+  featured, active (visible in store), videoUrl (optional YouTube link, stored as a normal watch URL;
+  parsed by `lib/youtube.ts`, shown on the product page as a click-to-play `ProductVideo`).
 - **Variants** (optional): `options: [{name, values[]}]` (max 3, e.g. Size, Color) and `variants: [{_id, options[],
   price, comparePrice, stock, sku, image}]`, one per combination, `options[i]` aligned with `product.options[i]`.
   When variants exist, the product's own `price`/`comparePrice`/`stock` are **summaries** (cheapest variant price,
@@ -116,7 +117,8 @@ public/demo/       SVG demo product/category art used by seed data
 10. **UI conventions:** utility classes `btn-primary`, `btn-outline`, `btn-ghost`, `btn-dark`, `field`, `label`,
     `card`, `container-x`, `eyebrow`; colour tokens `rose`, `ink`, `ink-soft`, `cream`, `blush`, `line`, `gold`,
     `success|warning|danger`. Touch targets ≥ 44px (`min-h-11`), visible labels, `aria-*` on icon buttons.
-    Fonts: Inter (body), Playfair Display (`font-display`), Hind Siliguri (Bangla).
+    Fonts: Inter for everything (`font-display` is Inter too; the owner wants plain fonts, no serif),
+    Hind Siliguri (Bangla).
 
 ## Environment variables
 
@@ -147,6 +149,15 @@ public/demo/       SVG demo product/category art used by seed data
 - Product **variants** (size/colour options with own price, stock, SKU, photo), end to end.
 - Products list: **Featured** switch, **Edit**, **Duplicate** (hidden copy, `-copy` slug).
 - Deployed to Vercel; uploads moved to imgBB (Blob/local fallbacks).
+- Optional **YouTube video** per product (admin field, product page player).
+- Categories reordered by **drag and drop** (`CategoryList`, @dnd-kit, `reorderCategoriesAction` writes sortOrder 1..n);
+  the numeric Order field was removed, new categories go to the end.
+- Category image upload (shared `ImageUploader`, max=1); bKash/Nagad **QR codes** in Settings (`bkashQr`, `nagadQr`),
+  shown at checkout beside the wallet number.
+- Settings → Logo & home page: uploaded `logo` (+ `showStoreNameWithLogo`) and `heroImage`. Header gets the logo as a
+  slot (`SiteLogo` in Suspense, from the store layout); `getSettings` is wrapped in React `cache()` (one read per request).
+- Product page gallery is sticky on desktop (`pin:` custom variant in globals.css).
+- Dev: `models/define.ts` `freshModelInDev()` rebuilds Mongoose models on HMR so new schema fields are not dropped.
 
 ## Known gaps / ideas
 

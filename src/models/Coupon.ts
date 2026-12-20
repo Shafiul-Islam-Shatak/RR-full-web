@@ -1,4 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { freshModelInDev } from "./define";
 
 const CouponSchema = new Schema(
   {
@@ -18,4 +19,5 @@ const CouponSchema = new Schema(
 );
 
 export type CouponDoc = InferSchemaType<typeof CouponSchema>;
+freshModelInDev("Coupon");
 export const Coupon: Model<CouponDoc> = models.Coupon || model<CouponDoc>("Coupon", CouponSchema);

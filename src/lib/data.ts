@@ -1,5 +1,6 @@
 // Read-only data access for pages and API routes.
 // Every function waits for a real request (connection()) so nothing hits the database at build time.
+import { cache } from "react";
 import { connection } from "next/server";
 import { isValidObjectId, type SortOrder } from "mongoose";
 import { dbConnect, toPlain } from "./db";
@@ -19,7 +20,8 @@ async function ready() {
   await dbConnect();
 }
 
-export async function getSettings(): Promise<SettingsDTO> {
+/** Store settings; read once per request (header logo, footer, announcement bar and page share it). */
+export const getSettings = cache(async function getSettings(): Promise<SettingsDTO> {
   await ready();
   const doc = await Setting.findOneAndUpdate(
     { key: "store" },
@@ -27,7 +29,7 @@ export async function getSettings(): Promise<SettingsDTO> {
     { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
   ).lean();
   return toPlain<SettingsDTO>(doc);
-}
+});
 
 export async function getCategories(activeOnly = true): Promise<CategoryDTO[]> {
   await ready();

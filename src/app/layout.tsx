@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri, Inter, Playfair_Display } from "next/font/google";
+import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
 const hind = Hind_Siliguri({
   variable: "--font-hind",
   subsets: ["bengali", "latin"],
@@ -44,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${hind.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${hind.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

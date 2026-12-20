@@ -1,4 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { freshModelInDev } from "./define";
 import { DELIVERY_AREAS, ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "@/lib/constants";
 
 const OrderItemSchema = new Schema(
@@ -57,4 +58,5 @@ const OrderSchema = new Schema(
 OrderSchema.index({ createdAt: -1 });
 
 export type OrderDoc = InferSchemaType<typeof OrderSchema>;
+freshModelInDev("Order");
 export const Order: Model<OrderDoc> = models.Order || model<OrderDoc>("Order", OrderSchema);

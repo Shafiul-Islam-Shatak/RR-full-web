@@ -7,6 +7,8 @@ import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPrice, ProductPurchase } from "@/components/store/ProductPurchase";
 import { hasVariants, priceRange } from "@/lib/variants";
 import { ProductGrid } from "@/components/store/ProductCard";
+import { ProductVideo } from "@/components/store/ProductVideo";
+import { youtubeId } from "@/lib/youtube";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -37,6 +39,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   const [related, settings] = await Promise.all([getRelatedProducts(product), getSettings()]);
+  const videoId = youtubeId(product.videoUrl);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -78,7 +81,11 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
-        <ProductGallery images={product.images} name={product.name} productId={product._id} />
+        {/* Photos stay in view while the details column scrolls, until "You may also like" (end of this grid).
+            The width cap keeps the square photo + thumbnails within the window height (header 104px + thumbs ~120px). */}
+        <div className="pin:sticky pin:top-26 pin:self-start pin:mx-auto pin:w-full pin:max-w-[calc(100vh-14rem)]">
+          <ProductGallery images={product.images} name={product.name} productId={product._id} />
+        </div>
 
         <div>
           {product.brand && <p className="eyebrow">{product.brand}</p>}
@@ -128,6 +135,13 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <Section title="How to use" body={product.howToUse} />
             <Section title="Ingredients" body={product.ingredients} />
           </div>
+
+          {videoId && (
+            <section className="mt-8" aria-labelledby="product-video-heading">
+              <h2 id="product-video-heading" className="mb-3 font-display text-lg font-semibold">Watch the video</h2>
+              <ProductVideo id={videoId} title={product.name} />
+            </section>
+          )}
         </div>
       </div>
 

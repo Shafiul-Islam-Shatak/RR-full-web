@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveCategoryAction } from "@/app/admin/actions";
 import type { CategoryDTO } from "@/lib/types";
 import { Err, FormMessage, SubmitButton, useActionForm } from "./ui";
+import { ImageUploader } from "./ImageUploader";
 
 export function CategoryForm({ category, onDone }: { category?: CategoryDTO; onDone?: () => void }) {
   const { state, onSubmit, pending } = useActionForm(saveCategoryAction);
   const ref = useRef<HTMLFormElement>(null);
+  // Clear the photo after adding a new category (form.reset() does not reach the uploader's state).
+  const [seen, setSeen] = useState(state);
+  const [uploaderKey, setUploaderKey] = useState(0);
+  if (state !== seen) {
+    setSeen(state);
+    if (state?.ok && !category) setUploaderKey((k) => k + 1);
+  }
   useEffect(() => {
     if (state?.ok) {
       if (!category) ref.current?.reset();
@@ -35,14 +43,17 @@ export function CategoryForm({ category, onDone }: { category?: CategoryDTO; onD
           <input id={`c-slug-${id}`} name="slug" defaultValue={c?.slug} className="field" placeholder="auto from name" />
           <Err state={state} name="slug" />
         </div>
-        <div>
-          <label htmlFor={`c-sort-${id}`} className="label">Order</label>
-          <input id={`c-sort-${id}`} name="sortOrder" type="number" defaultValue={c?.sortOrder ?? 0} className="field" />
-        </div>
         <div className="sm:col-span-2">
-          <label htmlFor={`c-image-${id}`} className="label">Image link</label>
-          <input id={`c-image-${id}`} name="image" defaultValue={c?.image} className="field" placeholder="/uploads/… or https://…" />
-          <p className="mt-1 text-xs text-ink-soft">Tip: upload a photo on any product, then copy its link here.</p>
+          <span className="label">Image</span>
+          <div className="max-w-sm">
+            <ImageUploader
+              key={uploaderKey}
+              name="image"
+              max={1}
+              initial={c?.image ? [c.image] : []}
+              hint="One photo, JPG, PNG or WebP up to 4 MB. Square (1:1) looks best. Remove it (×) to upload a different one."
+            />
+          </div>
         </div>
       </div>
       <label className="flex min-h-10 items-center gap-2.5 text-sm">

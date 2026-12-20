@@ -1,4 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { freshModelInDev } from "./define";
 
 // Optional variants, e.g. options [{ name: "Size", values: ["S","M"] }, { name: "Color", values: ["Blue","Pink"] }]
 // and one variant per combination. When variants exist, the product's own price/comparePrice/stock
@@ -35,6 +36,7 @@ const ProductSchema = new Schema(
     description: { type: String },
     howToUse: { type: String },
     ingredients: { type: String },
+    videoUrl: { type: String }, // YouTube link shown on the product page
     skinTypes: { type: [String], default: [] },
     tags: { type: [String], default: [] },
     featured: { type: Boolean, default: false, index: true },
@@ -47,4 +49,5 @@ const ProductSchema = new Schema(
 ProductSchema.index({ name: "text", brand: "text", tags: "text", nameBn: "text" });
 
 export type ProductDoc = InferSchemaType<typeof ProductSchema>;
+freshModelInDev("Product");
 export const Product: Model<ProductDoc> = models.Product || model<ProductDoc>("Product", ProductSchema);

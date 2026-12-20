@@ -20,6 +20,8 @@ export default async function CheckoutPage() {
           bkashNumber: s.bkashNumber,
           nagadEnabled: s.nagadEnabled && !!s.nagadNumber,
           nagadNumber: s.nagadNumber,
+          bkashQr: s.bkashQr ?? "",
+          nagadQr: s.nagadQr ?? "",
         }}
       />
     </div>

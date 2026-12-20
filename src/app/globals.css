@@ -5,6 +5,9 @@
   Warm cream base, deep berry-rose primary, muted gold accent.
   All text/background pairs below meet WCAG AA (4.5:1) for body text.
 */
+/* Desktop window where the product gallery is pinned while the details scroll (very short windows just scroll). */
+@custom-variant pin (@media (min-width: 64rem) and (min-height: 560px));
+
 @theme {
   --color-cream: #fbf7f4;
   --color-blush: #f6e8e4;
@@ -22,7 +25,8 @@
   --color-danger: #b42318;
 
   --font-sans: var(--font-inter), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair), var(--font-bangla), ui-serif, Georgia, serif;
+  /* Headings use the same plain sans font as body text (owner prefers simple fonts). */
+  --font-display: var(--font-inter), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-bangla: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 1.25rem;

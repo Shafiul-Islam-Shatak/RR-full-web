@@ -42,6 +42,7 @@ export type ProductDTO = {
   description?: string;
   howToUse?: string;
   ingredients?: string;
+  videoUrl?: string;
   skinTypes: string[];
   tags: string[];
   featured: boolean;
@@ -112,4 +113,9 @@ export type SettingsDTO = {
   bkashNumber: string;
   nagadEnabled: boolean;
   nagadNumber: string;
+  bkashQr?: string;
+  nagadQr?: string;
+  logo?: string;
+  showStoreNameWithLogo?: boolean;
+  heroImage?: string;
 };

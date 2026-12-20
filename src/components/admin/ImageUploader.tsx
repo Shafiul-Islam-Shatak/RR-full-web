@@ -9,11 +9,14 @@ export function ImageUploader({
   name,
   initial = [],
   max = 8,
+  hint,
   onChange,
 }: {
   name: string;
   initial?: string[];
   max?: number;
+  /** Help text under the uploader; defaults to the product-photo tip. */
+  hint?: string;
   /** Called whenever the list changes (used by the variant editor to offer these photos). */
   onChange?: (images: string[]) => void;
 }) {
@@ -79,7 +82,7 @@ export function ImageUploader({
       {images.map((src) => (
         <input key={src} type="hidden" name={name} value={src} />
       ))}
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <div className={max === 1 ? "grid w-40 grid-cols-1" : "grid grid-cols-3 gap-3 sm:grid-cols-4"}>
         {images.map((src, i) => (
           <div key={src} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-blush">
             <ProductImage src={src} alt={`Image ${i + 1}`} sizes="160px" />
@@ -109,7 +112,7 @@ export function ImageUploader({
           </button>
         )}
       </div>
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => upload(e.target.files)} aria-label="Upload images" />
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple={max > 1} className="sr-only" onChange={(e) => upload(e.target.files)} aria-label="Upload images" />
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -130,7 +133,7 @@ export function ImageUploader({
         <button type="button" onClick={addUrl} className="btn-outline px-4">Add</button>
       </div>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-      <p className="text-xs text-ink-soft">JPG, PNG or WebP, up to 4 MB each. Square photos (1:1) look best. The first image is the main one.</p>
+      <p className="text-xs text-ink-soft">{hint ?? "JPG, PNG or WebP, up to 4 MB each. Square photos (1:1) look best. The first image is the main one."}</p>
     </div>
   );
 }

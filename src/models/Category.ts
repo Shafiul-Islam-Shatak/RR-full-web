@@ -1,4 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { freshModelInDev } from "./define";
 
 const CategorySchema = new Schema(
   {
@@ -14,4 +15,5 @@ const CategorySchema = new Schema(
 );
 
 export type CategoryDoc = InferSchemaType<typeof CategorySchema>;
+freshModelInDev("Category");
 export const Category: Model<CategoryDoc> = models.Category || model<CategoryDoc>("Category", CategorySchema);

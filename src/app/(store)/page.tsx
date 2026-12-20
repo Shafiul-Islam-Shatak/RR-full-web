@@ -64,7 +64,15 @@ export default async function HomePage() {
             </dl>
           </div>
           <div className="relative mx-auto aspect-square w-full max-w-lg">
-            <Image src="/demo/hero.svg" alt="Ruper Rahossho skincare collection" fill priority unoptimized className="rounded-[2.5rem] object-cover" />
+            <Image
+              src={settings.heroImage || "/demo/hero.svg"}
+              alt="Ruper Rahossho skincare collection"
+              fill
+              priority
+              sizes="(min-width:1024px) 512px, 100vw"
+              unoptimized={!settings.heroImage || settings.heroImage.endsWith(".svg")}
+              className="rounded-[2.5rem] object-cover"
+            />
           </div>
         </div>
       </section>

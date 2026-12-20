@@ -27,7 +27,7 @@ export async function Footer() {
     <footer className="mt-20 bg-ink text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo light />
+          <Logo light src={s.logo || undefined} showName={s.showStoreNameWithLogo ?? true} />
           <p className="max-w-xs text-sm leading-relaxed text-white/70">{s.tagline}</p>
           <div className="flex gap-2">
             {s.facebookUrl && (

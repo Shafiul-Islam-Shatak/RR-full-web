@@ -17,6 +17,7 @@ import { Category } from "../src/models/Category";
 import { Product } from "../src/models/Product";
 import { resolveDbName } from "../src/lib/db";
 import { IMAGE_TYPES, MIME_BY_EXT, UPLOAD_DIR } from "../src/lib/uploads";
+import { youtubeId, youtubeWatchUrl } from "../src/lib/youtube";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -37,6 +38,11 @@ const ProductInput = z.object({
   description: z.string().optional(),
   howToUse: z.string().optional(),
   ingredients: z.string().optional(),
+  videoUrl: z // YouTube link, stored as a normal watch link
+    .string()
+    .optional()
+    .refine((v) => !v || youtubeId(v), "not a YouTube video link")
+    .transform((v) => (v ? youtubeWatchUrl(youtubeId(v)!) : undefined)),
   skinTypes: z.array(z.string()).default([]),
   tags: z.array(z.string()).default([]),
   featured: z.boolean().default(false),

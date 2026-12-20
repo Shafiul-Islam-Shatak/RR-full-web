@@ -8,6 +8,7 @@ import { cartSubtotal, lineKey, useCart, useHydrated } from "@/lib/cart-store";
 import { taka } from "@/lib/format";
 import { deliveryCharge } from "@/lib/pricing";
 import type { DeliveryArea, PaymentMethod } from "@/lib/constants";
+import Image from "next/image";
 import { ProductImage } from "@/components/ui/ProductImage";
 
 type CheckoutSettings = {
@@ -19,6 +20,8 @@ type CheckoutSettings = {
   bkashNumber: string;
   nagadEnabled: boolean;
   nagadNumber: string;
+  bkashQr: string;
+  nagadQr: string;
 };
 
 type Errors = Record<string, string>;
@@ -71,6 +74,8 @@ export function CheckoutForm({ settings }: { settings: CheckoutSettings }) {
   const delivery = deliveryCharge(settings, area, subtotal);
   const total = Math.max(0, subtotal - discount + delivery);
   const walletNumber = method === "bkash" ? settings.bkashNumber : method === "nagad" ? settings.nagadNumber : "";
+  const walletQr = method === "bkash" ? settings.bkashQr : method === "nagad" ? settings.nagadQr : "";
+  const walletName = method === "bkash" ? "bKash" : "Nagad";
 
   async function applyCoupon() {
     if (!couponInput.trim()) return;
@@ -228,23 +233,43 @@ export function CheckoutForm({ settings }: { settings: CheckoutSettings }) {
 
           {method !== "cod" && (
             <div className="space-y-4 rounded-xl bg-gold-soft/60 p-4 sm:p-5">
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-ink">
-                <li>
-                  Open your {method === "bkash" ? "bKash" : "Nagad"} app and choose <b>Send Money</b>.
-                </li>
-                <li>
-                  Send <b>{taka(total)}</b> to <b className="tabular-nums">{walletNumber}</b> (Personal).
-                </li>
-                <li>Enter the Transaction ID (TrxID) from the confirmation SMS below.</li>
-              </ol>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <ol className="flex-1 list-decimal space-y-1 pl-5 text-sm text-ink">
+                  <li>
+                    Open your {walletName} app and choose <b>Send Money</b>
+                    {walletQr && <> (or <b>Scan QR</b> and scan the code)</>}.
+                  </li>
+                  <li>
+                    Send <b>{taka(total)}</b> to <b className="tabular-nums">{walletNumber}</b> (Personal).
+                  </li>
+                  <li>Enter the number you paid from <b>or</b> the Transaction ID (TrxID) below. One is enough.</li>
+                </ol>
+                {walletQr && (
+                  <figure className="mx-auto w-44 shrink-0 text-center sm:mx-0">
+                    <a href={walletQr} target="_blank" rel="noopener noreferrer" className="relative block aspect-square overflow-hidden rounded-xl border border-line bg-white" aria-label={`Open ${walletName} QR code in full size`}>
+                      <Image key={walletQr} src={walletQr} alt={`${walletName} QR code for ${walletNumber}`} fill sizes="176px" className="object-contain p-1.5" unoptimized={walletQr.endsWith(".svg")} />
+                    </a>
+                    <figcaption className="mt-1.5 text-xs text-ink-soft">
+                      Scan with {walletName}. On a phone, tap and hold to save it, then scan from your gallery.
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+              <p className="text-sm font-medium text-ink">Fill in either one *</p>
+              <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
                 <div>
-                  <label htmlFor="f-senderNumber" className="label">Your {method === "bkash" ? "bKash" : "Nagad"} number *</label>
+                  <label htmlFor="f-senderNumber" className="label">Your {method === "bkash" ? "bKash" : "Nagad"} number</label>
                   <input id="f-senderNumber" name="senderNumber" type="tel" inputMode="numeric" placeholder="01XXXXXXXXX" className="field" {...err("senderNumber")} />
                   <FieldError id="e-senderNumber" msg={errors.senderNumber} />
                 </div>
+                {/* Sits level with the inputs (below their labels) on wide screens; a divider line on phones. */}
+                <p className="flex items-center justify-center gap-3 text-sm font-semibold uppercase tracking-wide text-ink-soft sm:mt-6.5 sm:h-[50px]" aria-hidden>
+                  <span className="h-px flex-1 bg-line sm:hidden" />
+                  or
+                  <span className="h-px flex-1 bg-line sm:hidden" />
+                </p>
                 <div>
-                  <label htmlFor="f-trxId" className="label">Transaction ID *</label>
+                  <label htmlFor="f-trxId" className="label">Transaction ID</label>
                   <input id="f-trxId" name="trxId" autoCapitalize="characters" placeholder="e.g. 9A7B6C5D4E" className="field uppercase placeholder:normal-case" {...err("trxId")} />
                   <FieldError id="e-trxId" msg={errors.trxId} />
                 </div>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
@@ -16,16 +17,33 @@ export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+/**
+ * Shop logo linking home. `src` is the logo uploaded in Settings (falls back to the built-in mark);
+ * `showName` keeps the shop name beside it (turn off when the uploaded logo already contains the name).
+ */
+export function Logo({ light = false, src, showName = true }: { light?: boolean; src?: string; showName?: boolean }) {
+  const withName = showName || !src;
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Ruper Rahossho home">
-      <LogoMark />
-      <span className="flex flex-col leading-none">
+    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Ruper Rahossho home">
+      {src ? (
+        <Image
+          src={src}
+          alt=""
+          width={200}
+          height={48}
+          priority
+          unoptimized={src.endsWith(".svg")}
+          className={`w-auto object-contain ${withName ? "h-10 max-w-10" : "h-10 max-w-[180px] lg:h-12"}`}
+        />
+      ) : (
+        <LogoMark />
+      )}
+      {withName && <span className="flex flex-col leading-none">
         <span className={`font-display text-xl font-semibold tracking-tight ${light ? "text-white" : "text-ink"}`}>
           Ruper Rahossho
         </span>
         <span className={`font-bn text-[12px] ${light ? "text-white/70" : "text-ink-soft"}`}>রূপের রহস্য</span>
-      </span>
+      </span>}
     </Link>
   );
 }

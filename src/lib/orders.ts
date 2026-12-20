@@ -37,11 +37,17 @@ export const checkoutSchema = z
     website: z.string().max(0).optional(), // honeypot: bots fill this, humans never see it
   })
   .superRefine((v, ctx) => {
+    // bKash/Nagad: the sender number OR the TrxID is enough for the admin to find the payment.
+    // Whichever is filled in must still look right.
     if (v.paymentMethod !== "cod") {
-      if (!v.trxId || v.trxId.length < 6)
-        ctx.addIssue({ code: "custom", path: ["trxId"], message: "Enter the Transaction ID from your payment SMS" });
-      if (!v.senderNumber || !normalizeBdPhone(v.senderNumber))
-        ctx.addIssue({ code: "custom", path: ["senderNumber"], message: "Enter the number you sent money from" });
+      const trx = v.trxId?.trim() ?? "";
+      const sender = v.senderNumber?.trim() ?? "";
+      if (!trx && !sender)
+        ctx.addIssue({ code: "custom", path: ["senderNumber"], message: "Enter the number you sent money from, or the Transaction ID" });
+      if (trx && trx.length < 6)
+        ctx.addIssue({ code: "custom", path: ["trxId"], message: "This Transaction ID looks too short. Check your payment SMS" });
+      if (sender && !normalizeBdPhone(sender))
+        ctx.addIssue({ code: "custom", path: ["senderNumber"], message: "Enter a valid number, e.g. 01XXXXXXXXX" });
     }
   });
 
@@ -181,7 +187,7 @@ export async function placeOrder(input: CheckoutInput, settings: SettingsDTO) {
           payment: {
             method,
             status: method === "cod" ? "unpaid" : "verifying",
-            trxId: method === "cod" ? undefined : input.trxId?.toUpperCase(),
+            trxId: method === "cod" ? undefined : input.trxId?.trim().toUpperCase() || undefined,
             senderNumber: method === "cod" ? undefined : normalizeBdPhone(input.senderNumber ?? "") ?? undefined,
           },
           status: "pending",
